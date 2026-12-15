@@ -1,2 +1,6 @@
 # 顾客个性化商品推荐
-Streamlit 课堂演示，启动文件 app.py。示例顾客的交易记录是虚拟样例，不上传原始交易、真实顾客编号、作业报告或成员信息。模型权重来自 UCI Online Retail 真实数据训练，发布版使用同一套权重做 NumPy 推理。数据来源 Chen, D. (2015), Online Retail, UCI Machine Learning Repository, https://doi.org/10.24432/C5BW33 （CC BY 4.0）。
+启动：`python -m streamlit run app.py`。入口包含自填历史、真实订单回测和模拟示例；不需要联网下载数据或重新训练。
+- 自填历史仅接收候选目录中的商品，不采集个人身份，也不把输入写入文件或数据库。相同商品每张订单计一次。
+- 真实回测案例来自 2011-11-09 起的测试期，由固定随机种子选择，抽取过程不使用模型分数或命中结果。按时间严格只看此前订单；揭晓答案单独操作。示范文件不包含顾客编号、订单编号、日期、价格、数量或原始数据表。
+- `model.npz` 使用原训练权重、NumPy 推理。正式比较仍以 2,186 张符合条件的测试订单为准。
+- 数据来源：[Chen, D. (2015), Online Retail, UCI Machine Learning Repository](https://doi.org/10.24432/C5BW33)（CC BY 4.0）。回测小样本删去了标识及非必要字段，仅保留用于回测的商品内容。
