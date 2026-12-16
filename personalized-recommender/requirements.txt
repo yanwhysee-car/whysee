@@ -1,2 +1,4 @@
 streamlit
 numpy
+onnxruntime>=1.20,<2
+tokenizers==0.22.2

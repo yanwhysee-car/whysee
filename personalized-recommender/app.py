@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import numpy as np
 import streamlit as st
+from cold_search import Semantic, catalog, recommend
 
 st.set_page_config(page_title="顾客个性化商品推荐", page_icon="🛍️", layout="wide")
 BASE = Path(__file__).resolve().parent
@@ -70,7 +71,7 @@ def show(preds, target=None):
 
 st.title("顾客个性化商品推荐")
 st.write("根据顾客以前买过的商品，预测下一单。")
-manual, replay, examples = st.tabs(["自己录入订单", "真实订单回测", "快速试用"])
+manual, cold, replay, examples = st.tabs(["自己录入订单", "一句话找商品", "真实订单回测", "快速试用"])
 
 with manual:
     st.subheader("录入一个顾客的购买历史")
@@ -95,6 +96,58 @@ with manual:
         show(saved[1])
     elif saved:
         st.info("订单已经修改。再点一次「生成我的推荐」查看新结果。")
+
+@st.cache_resource
+def text_catalog():
+    return catalog(data)
+
+@st.cache_resource
+def semantic_catalog():
+    return Semantic(text_catalog())
+
+with cold:
+    st.subheader("没买过也能推荐")
+    st.write("告诉我你想买什么、给谁用，或者打算做什么。不需要历史订单。")
+    st.caption("只填购物需求，不填姓名、地址或手机号。只从课程项目的商品目录里推荐，不提供实时库存、价格或下单。")
+    with st.form("cold_search_form", border=False):
+        request = st.text_input("你想找什么？", max_chars=160,
+                                placeholder="例如：周末想和室友烤纸杯蛋糕，想买点烘焙用品")
+        search = st.form_submit_button("按这句话推荐", type="primary")
+    if search:
+        if len(request.strip()) < 2 or not any(c.isalnum() for c in request):
+            st.info("先写一句购物需求，例如「我想买几个能装午饭的盒子」。")
+            st.session_state.pop("cold_result",None)
+        else:
+            with st.spinner("正在匹配商品，首次使用可能需要加载模型…"):
+                try:
+                    engine = semantic_catalog()
+                except Exception:
+                    engine = None
+                hits, keywords, _ = recommend(request,text_catalog(),engine)
+                st.session_state.cold_result = (hits,keywords,engine is not None)
+    if "cold_result" in st.session_state:
+        hits, keywords, semantic_on = st.session_state.cold_result
+        if not semantic_on:
+            st.warning("语义模型暂不可用，目前只显示关键词匹配，不是语义推荐。")
+        if not hits:
+            st.info("在当前目录里没有找到足够匹配的商品。可以换一个更具体的用品或场景。")
+        else:
+            st.markdown("#### 按需求推荐")
+            for n,i in enumerate(hits,1):
+                row=text_catalog()[i]
+                st.write(f"{n}. {row.name}")
+                st.caption(f"编号：{row.sku}" + (" ｜ 类别："+"、".join(row.label) if row.label else ""))
+            if semantic_on:
+                st.caption("用预训练多语言模型读取中文需求和商品名称，按相似度推荐；常见词辅助排序。")
+        if semantic_on:
+            with st.expander("对照：只按关键词匹配"):
+                if keywords:
+                    for n,i in enumerate(keywords,1):
+                        row=text_catalog()[i]
+                        st.write(f"{n}. {row.name}（{row.sku}）")
+                else:
+                    st.write("没有直接匹配到目录关键词。")
+    st.caption("模型来源：[Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small)。此入口看的是当下需求，和下一单预测分开评估。")
 
 with replay:
     st.subheader("用真实测试订单验一次")

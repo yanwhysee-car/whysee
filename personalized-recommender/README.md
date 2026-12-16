@@ -4,3 +4,7 @@
 - 真实回测案例来自 2011-11-09 起的测试期，由固定随机种子选择，抽取过程不使用模型分数或命中结果。按时间严格只看此前订单；揭晓答案单独操作。示范文件不包含顾客编号、订单编号、日期、价格、数量或原始数据表。
 - `model.npz` 使用原训练权重、NumPy 推理。正式比较仍以 2,186 张符合条件的测试订单为准。
 - 数据来源：[Chen, D. (2015), Online Retail, UCI Machine Learning Repository](https://doi.org/10.24432/C5BW33)（CC BY 4.0）。回测小样本删去了标识及非必要字段，仅保留用于回测的商品内容。
+
+## 新顾客一句话找商品
+不用历史订单。把需求与现有商品名称（有类别标签时也加入标签）做语义相似度匹配，以少量关键词规则辅助；可展开查看纯关键词对照。此入口不声称预测下一单；报告中的订单命中率仍是原实验指标。语义模型加载失败时会明确标注为关键词模式。
+[Multilingual E5 Small（MIT）](https://huggingface.co/intfloat/multilingual-e5-small)，使用 [Xenova 的固定版本 ONNX 导出](https://huggingface.co/Xenova/multilingual-e5-small/tree/761b726dd34fb83930e26aab4e9ac3899aa1fa78)。首次使用语义搜索会下载模型文件并缓存；用户输入不发送到模型下载网站，也不写入文件。软件未连接真实商城价格、库存或支付服务。
