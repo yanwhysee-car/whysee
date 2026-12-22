@@ -1,3 +1,4 @@
+from html import escape
 from collections import Counter
 import json
 from pathlib import Path
@@ -6,7 +7,7 @@ import streamlit as st
 from cold_search import Semantic, catalog, recommend
 
 st.set_page_config(page_title="顾客个性化商品推荐", page_icon="🛍️", layout="wide")
-BASE = Path(__file__).resolve().parent
+st.markdown("""<style>.stApp{background:#f3f7f4;color:#173b31;font-family:Inter,"Microsoft YaHei",sans-serif}[data-testid="stHeader"]{background:rgba(243,247,244,.96)}.block-container{max-width:1180px;padding-top:2rem;padding-bottom:3rem}.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp p,.stApp label{color:#173b31}.stApp [data-testid="stCaptionContainer"] p{color:#607c71}.stApp [data-baseweb="tab-list"]{gap:6px;background:#fff;padding:6px;border:1px solid #dfeae4;border-radius:15px;box-shadow:0 5px 20px rgba(22,65,50,.05)}.stApp [data-baseweb="tab"]{border-radius:10px;padding:10px 18px;color:#41675b;font-weight:600}.stApp [data-baseweb="tab"][aria-selected="true"]{background:#174d3f;color:#fff}.stApp [data-baseweb="tab-highlight"]{display:none}.stApp [data-baseweb="tab-panel"]{padding:22px 2px}.stApp [data-testid="stButton"] button,.stApp [data-testid="stFormSubmitButton"] button{border-radius:10px;font-weight:600;min-height:42px}.stApp button[kind="primary"],.stApp [data-testid="stBaseButton-primary"]{background:#167355;color:#fff;border:0}.stApp button[kind="primary"]:hover,.stApp [data-testid="stBaseButton-primary"]:hover{background:#0d5841;color:#fff}.stApp [data-baseweb="input"],.stApp [data-baseweb="select"] > div,.stApp textarea{background:#fff;color:#173b31;border-radius:10px}.stApp input,.stApp textarea{color:#173b31}.stApp [data-testid="stExpander"]{border:1px solid #dce9e2;border-radius:14px;background:#fff}.stApp hr{border-color:#dce9e2}.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#123d32,#1b6c53);border-radius:22px;padding:32px 36px;margin-bottom:18px;box-shadow:0 16px 32px rgba(20,74,55,.16);color:#fff}.hero:after{content:"";position:absolute;width:220px;height:220px;right:-45px;top:-75px;border:38px solid rgba(255,255,255,.06);border-radius:50%}.hero .eyebrow{font-size:12px;letter-spacing:.15em;font-weight:700;color:#bce6cf}.hero h1{color:#fff!important;font-size:34px;line-height:1.2;margin:12px 0}.hero p{color:#d8eee3!important;margin:0;line-height:1.7}</style>""", unsafe_allow_html=True);BASE = Path(__file__).resolve().parent
 HISTORY_LIMIT = 64
 COLUMNS = ("神经网络", "个人常买", "全店热卖")
 
@@ -66,10 +67,12 @@ def show(preds, target=None):
             st.markdown("#### " + label)
             for n, i in enumerate(preds[label], 1):
                 mark = "  ✓ 命中" if target is not None and vocab[i] in target else ""
-                st.write(f"{n}. {name(i)}")
+                st.markdown(f"<div class='card'><b>0{n}</b><br>{escape(name(i))}</div>", unsafe_allow_html=True)
                 st.caption("商品编号：" + vocab[i] + mark)
 
-st.title("顾客个性化商品推荐")
+st.markdown("""<style>.stApp [data-testid="stNumberInput"] [data-baseweb="input"],.stApp [data-testid="stNumberInput"] [data-baseweb="base-input"],.stApp [data-testid="stTextInput"] [data-baseweb="input"],.stApp [data-testid="stTextInput"] [data-baseweb="base-input"],.stApp [data-testid="stTextArea"] textarea{background:#fff!important;border-radius:10px!important}.stApp [data-testid="stNumberInput"] input,.stApp [data-testid="stTextInput"] input,.stApp [data-testid="stTextArea"] textarea{color:#173b31!important;background:transparent!important}.stApp [data-testid="stNumberInput"] button{background:#edf5f0!important;color:#173b31!important}.stApp [data-testid="stNumberInput"] button svg{fill:#173b31!important;color:#173b31!important}.stApp [data-baseweb="tag"]{background:#dcefe7!important;color:#173b31!important}.stApp [data-baseweb="tag"] *{color:#173b31!important}.stApp [data-testid="stCaptionContainer"] p{color:#536d62!important}</style>""", unsafe_allow_html=True)
+st.markdown("""<style>.stApp input::placeholder{color:#687e75!important;opacity:1}.stApp [data-testid^="stBaseButton-primary"]{background:#187456!important;border-color:#187456!important;color:white!important}.stApp [data-testid^="stBaseButton-primary"] p{color:white!important}</style>""",unsafe_allow_html=True)
+st.markdown("""<style>.stApp [aria-selected="true"] p,.stApp [data-testid="stBaseButton-primary"] p{color:white!important}.stApp [data-baseweb="select"] *{color:#173b31}.stApp [data-testid="stAlert"]{background:#eef7ef}.stApp [data-testid="stBaseButton-secondary"]{background:#fff;color:#173b31;border:1px solid #c7dcd1}.card{background:#fff;border:1px solid #dce9e2;border-radius:14px;padding:16px;margin:8px 0;color:#173b31;min-height:80px}.card b{color:#188062}</style><div class="hero"><div class="eyebrow">RECOMMENDATION STUDIO</div><h1>顾客个性化商品推荐</h1><p>从历史订单到下一件商品，探索三种推荐策略。</p></div>""", unsafe_allow_html=True)
 st.write("根据顾客以前买过的商品，预测下一单。")
 manual, cold, replay, examples = st.tabs(["自己录入订单", "一句话找商品", "真实订单回测", "快速试用"])
 
